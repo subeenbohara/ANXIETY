@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anxiety Assessment</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    background: linear-gradient(135deg, #5f72bd, #9b23ea);
+    color: #333;
+}
+
+/* Container */
+.container {
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* Card */
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 20px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+/* Title */
+h1 {
+    text-align: center;
+    color: white;
+    margin-top: 30px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #eee;
+    font-size: 14px;
+}
+
+/* Question */
+.question {
+    margin-bottom: 25px;
+}
+
+.question p {
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+/* Options as buttons */
+.options label {
+    display: block;
+    background: #f1f3f8;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.options input {
+    display: none;
+}
+
+.options label:hover {
+    background: #e0e4ff;
+}
+
+.options input:checked + span {
+    font-weight: 600;
+    color: #5f72bd;
+}
+
+/* Button */
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #5f72bd, #9b23ea);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Result */
+.result {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 15px;
+    display: none;
+}
+
+/* Colors */
+.low { background: #d4edda; }
+.mild { background: #fff3cd; }
+.moderate { background: #ffeeba; }
+.high { background: #f8d7da; }
+
+</style>
+</head>
+
+<body>
+
+<h1>Anxiety Self-Assessment</h1>
+<p class="subtitle">Last 2 weeks experience</p>
+
+<div class="container">
+<div class="card">
+
+<form id="quizForm">
+
+<!-- QUESTION TEMPLATE -->
+<script>
+const questions = [
+"Feeling nervous, anxious, or on edge",
+"Not being able to stop or control worrying",
+"Worrying too much about different things",
+"Trouble relaxing",
+"Being so restless that it is hard to sit still",
+"Becoming easily annoyed or irritable",
+"Feeling afraid as if something awful might happen"
+];
+</script>
+
+<div id="questions"></div>
+
+<button type="button" onclick="calculateScore()">Get Result</button>
+
+</form>
+
+<div id="resultBox" class="result"></div>
+
+</div>
+</div>
+
+<script>
+// Generate questions
+const container = document.getElementById("questions");
+
+questions.forEach((q, i) => {
+    container.innerHTML += `
+    <div class="question">
+        <p>${i+1}. ${q}</p>
+        <div class="options">
+            ${[0,1,2,3].map(val => `
+            <label>
+                <input type="radio" name="q${i}" value="${val}">
+                <span>
+                    ${["Not at all","Several days","More than half","Nearly every day"][val]}
+                </span>
+            </label>
+            `).join("")}
+        </div>
+    </div>`;
+});
+
+// Calculate score
+function calculateScore() {
+    let total = 0;
+
+    for (let i = 0; i < questions.length; i++) {
+        let selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (!selected) {
+            alert("Please answer all questions");
+            return;
+        }
+        total += parseInt(selected.value);
+    }
+
+    let message = "";
+    let className = "";
+
+    if (total <= 4) {
+        className = "low";
+        message = `
+        <h2>Minimal Anxiety (${total})</h2>
+        <p>You seem to be doing well. Maintain your routine, sleep, and healthy habits.</p>
+        <p>Still, talking openly with friends helps maintain mental balance.</p>
+        `;
+    } 
+    else if (total <= 9) {
+        className = "mild";
+        message = `
+        <h2>Mild Anxiety (${total})</h2>
+        <p>You may be experiencing some stress. Try relaxation, exercise, and limiting overthinking.</p>
+        <p>Talking with a close friend can help you feel lighter.</p>
+        `;
+    } 
+    else if (total <= 14) {
+        className = "moderate";
+        message = `
+        <h2>Moderate Anxiety (${total})</h2>
+        <p>Your anxiety is noticeable and may affect your daily life.</p>
+        <p>Consider talking to someone you trust and think about consulting a counselor.</p>
+        `;
+    } 
+    else {
+        className = "high";
+        message = `
+        <h2>Severe Anxiety (${total})</h2>
+        <p>Your anxiety level is high and may need attention.</p>
+        <p>It is strongly recommended to speak with a counselor or mental health professional.</p>
+        <p>Also, reach out to a trusted friend or family member—you don't have to handle this alone.</p>
+        `;
+    }
+
+    let box = document.getElementById("resultBox");
+    box.className = "result " + className;
+    box.style.display = "block";
+    box.innerHTML = message;
+}
+</script>
+
+</body>
+</html>
